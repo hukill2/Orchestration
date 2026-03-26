@@ -17,6 +17,7 @@ projects/*/codex-thread.json
 projects/*/memory.json
 projects/*/run-snapshots.json
 projects/*/tasks.json
+projects/*/gate-state.json
 projects/logs/
 *.patch
 **/patch.diff
