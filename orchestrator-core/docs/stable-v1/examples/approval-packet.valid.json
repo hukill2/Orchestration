@@ -1,0 +1,14 @@
+{
+  "taskId": "task-456",
+  "agent": "codex",
+  "reason": "Execution touches sensitive logs",
+  "riskLevel": "high",
+  "intendedActions": ["Rotate credentials", "Archive logs"],
+  "affectedFiles": ["logs/sensitive.log", "config/credentials.env"],
+  "affectedCommands": ["rm logs/sensitive.log", "./scripts/rotate.sh"],
+  "requestedAt": "2026-03-21T16:10:00Z",
+  "correlationId": "corr-456",
+  "metadata": {
+    "approvalContext": "Postmortem"
+  }
+}

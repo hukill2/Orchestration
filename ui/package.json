@@ -1,0 +1,28 @@
+{
+  "name": "@orchestrator/ui",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --mode development",
+    "build": "vite build --mode production",
+    "preview": "vite preview --mode production",
+    "test": "vitest run --mode test"
+  },
+  "dependencies": {
+    "@orchestrator/ui": "file:",
+    "react": "^18.3.0",
+    "react-dom": "^18.3.0"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.2",
+    "@vitejs/plugin-react": "^4.3.0",
+    "autoprefixer": "^10.4.21",
+    "jsdom": "^29.0.1",
+    "postcss": "^8.4.33",
+    "tailwindcss": "^3.4.3",
+    "vite": "^5.4.21",
+    "vitest": "^4.1.0"
+  }
+}

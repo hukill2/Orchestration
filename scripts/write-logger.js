@@ -1,0 +1,46 @@
+const fs = require('fs');
+const path = require('path');
+const target = path.join(__dirname, '..', 'orchestrator-core', 'src', 'logger.js');
+const lines = [
+  "const fs = require('fs');",
+  "const path = require('path');",
+  "const { sanitizeProjectSlug, ensureSafePath } = require('./utils/validation');",
+  "",
+  "class ProjectLogger {",
+  "  constructor(baseDir) {",
+  "    this.baseDir = path.resolve(baseDir);",
+  "    this.ensureDirectory(path.join(this.baseDir, 'logs'));",
+  "  }",
+  "",
+  "  ensureDirectory(dir) {",
+  "    fs.mkdirSync(dir, { recursive: true });",
+  "  }",
+  "",
+  "  resolveLogPath(projectSlug) {",
+  "    const safeSlug = sanitizeProjectSlug(projectSlug);",
+  "    const dir = path.join(this.baseDir, 'logs');",
+  "    this.ensureDirectory(dir);",
+  "    return ensureSafePath(dir, path.join(dir, `${safeSlug}.log`));",
+  "  }",
+  "",
+  "  async log(projectSlug, entry) {",
+  "    const payload = {",
+  "      timestamp: new Date().toISOString(),",
+  "      project: projectSlug,",
+  "      ...entry",
+  "    };",
+  "    const file = this.resolveLogPath(projectSlug);",
+  "    try {",
+  "      await fs.promises.appendFile(file, JSON.stringify(payload) + '\n', 'utf8');",
+  "    } catch (error) {",
+  "      console.warn('Logger write failed', { error: error.message, file });",
+  "    }",
+  "  }",
+  "}",
+  "",
+  "module.exports = ProjectLogger;",
+  "",
+];
+const content = lines.join('\n');
+fs.writeFileSync(target, content, 'utf8');
+console.log('logger.js rewritten');

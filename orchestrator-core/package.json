@@ -1,0 +1,24 @@
+{
+  "name": "@orchestrator/core",
+  "version": "0.1.0",
+  "type": "commonjs",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node --env-file=.env src/index.js",
+    "dev": "node --env-file=.env ./node_modules/nodemon/bin/nodemon.js src/index.js",
+    "test": "node --env-file=.env --test test"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "cookie-signature": "^1.2.2",
+    "cors": "^2.8.5",
+    "express": "^4.18.2",
+    "ws": "^8.13.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1",
+    "supertest": "^7.2.2"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "task-123",
+  "title": "Audit security configuration",
+  "description": "Review and document every security-relevant setting across the repo.",
+  "objective": "Ensure production resilience before the next release.",
+  "status": "pending",
+  "priority": 7,
+  "riskLevel": "medium",
+  "suggestedAgent": "chatgpt",
+  "dependencies": [],
+  "approvalRequired": true,
+  "createdAt": "2026-03-21T15:00:00Z",
+  "updatedAt": "2026-03-21T15:00:00Z",
+  "fileTargets": ["config/security.yaml"],
+  "commandTargets": ["npm run lint"],
+  "expectedOutcome": "Locked down environment variables",
+  "rollbackNotes": "Reapply previous config snapshot if regressions appear.",
+  "metadata": {
+    "objective": "Reduce drift",
+    "priority": 7,
+    "namespace": "security"
+  }
+}

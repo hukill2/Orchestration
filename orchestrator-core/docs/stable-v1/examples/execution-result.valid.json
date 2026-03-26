@@ -1,0 +1,48 @@
+{
+  "taskId": "task-123",
+  "agent": "codex",
+  "outcome": "success",
+  "summary": "Applied config locks and documented changes.",
+  "actionsTaken": ["Checked config files", "Updated the target config", "Ran validation"],
+  "filesCreated": ["docs/security.md"],
+  "filesModified": ["config/security.yaml"],
+  "filesDeleted": [],
+  "commandsRun": ["npm run lint -- --max-warnings=0"],
+  "retryRecommended": false,
+  "failureReason": "",
+  "timestamp": "2026-03-21T15:05:00Z",
+  "correlationId": "corr-123",
+  "classification": "success",
+  "repoRoot": "E:\\Orchestrator",
+  "mode": "active_execution",
+  "model": "gpt-5.4-mini",
+  "commandsAttempted": [
+    {
+      "command": "npm run lint -- --max-warnings=0",
+      "cwd": "E:\\Orchestrator",
+      "launched": true,
+      "stdoutPresent": true,
+      "stderrPresent": false,
+      "exitCode": 0,
+      "timedOut": false
+    }
+  ],
+  "filesystem": {
+    "readAccess": true,
+    "writeAccess": true
+  },
+  "execution": {
+    "shellAvailable": true,
+    "processExecutionAvailable": true
+  },
+  "validation": {
+    "buildAttempted": false,
+    "buildPassed": null,
+    "testsAttempted": true,
+    "testsPassed": true
+  },
+  "blocker": null,
+  "metadata": {
+    "duration": "120s"
+  }
+}

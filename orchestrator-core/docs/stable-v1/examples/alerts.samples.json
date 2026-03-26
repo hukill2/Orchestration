@@ -1,0 +1,58 @@
+{
+  "list": {
+    "alerts": {
+      "items": [
+        {
+          "id": "alert-1",
+          "type": "schema",
+          "message": "Task proposal failed validation",
+          "detail": "Missing required field "riskLevel"",
+          "severity": "high",
+          "taskId": "task-42",
+          "correlationId": "corr-123",
+          "actions": ["approve", "reject", "retry", "acknowledge", "open_timeline"],
+          "createdAt": "2026-03-21T00:12:00Z",
+          "origin": "validation",
+          "decisionSource": "system"
+        }
+      ],
+      "pendingApprovals": ["alert-1"],
+      "schemaViolations": {
+        "count": 1,
+        "last": {
+          "id": "alert-1",
+          "message": "Missing required field "riskLevel""
+        }
+      }
+    }
+  },
+  "detail": {
+    "alert": {
+      "id": "alert-1",
+      "type": "schema",
+      "message": "Task proposal failed validation",
+      "detail": "Missing required field "riskLevel"",
+      "severity": "high",
+      "taskId": "task-42",
+      "correlationId": "corr-123",
+      "actions": ["approve", "reject", "retry", "acknowledge", "open_timeline"],
+      "createdAt": "2026-03-21T00:12:00Z",
+      "origin": "validation",
+      "decisionSource": "system",
+      "links": {
+        "task": "/projects/sample/tasks/task-42",
+        "timeline": "/projects/sample/timeline?taskId=task-42&correlationId=corr-123"
+      }
+    }
+  },
+  "action": {
+    "alertId": "alert-1",
+    "action": "approve",
+    "status": "accepted",
+    "mode": "manual",
+    "requestedBy": "operator",
+    "updatedAt": "2026-03-21T00:13:04Z",
+    "nextState": "approved",
+    "notes": "Approved via dashboard alert card"
+  }
+}

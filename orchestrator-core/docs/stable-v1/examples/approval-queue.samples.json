@@ -1,0 +1,75 @@
+{
+  "list": {
+    "approvals": [
+      {
+        "id": "approval:task-42:rerun",
+        "taskId": "task-42",
+        "taskTitle": "Retry migration with safer path",
+        "agent": "codex",
+        "requestType": "rerun",
+        "approvalType": "rerun",
+        "riskLevel": "high",
+        "approvalRequired": true,
+        "requestedAt": "2026-03-22T15:12:10.000Z",
+        "updatedAt": "2026-03-22T15:12:10.000Z",
+        "reason": "Manual mode requires explicit approval before rerun",
+        "executionClassification": "advisory_drift",
+        "operatorActionRequired": true,
+        "executionFailureReason": "Codex returned analysis-only guidance without file changes, commands, or a write proposal.",
+        "targetThread": "codex-thread",
+        "selectedSourceFiles": ["README.md", "src/task-engine.js"],
+        "sourceOverrides": {
+          "pinned": ["README.md"],
+          "excluded": ["tmp/"]
+        },
+        "approvalDetails": {
+          "taskId": "task-42",
+          "riskLevel": "high",
+          "reason": "Manual mode requires explicit approval before rerun",
+          "targetAgent": "codex",
+          "targetThread": "codex-thread",
+          "selectedSourceFiles": ["README.md", "src/task-engine.js"],
+          "sourceOverrides": {
+            "pinned": ["README.md"],
+            "excluded": ["tmp/"]
+          },
+          "requestType": "rerun",
+          "executionClassification": "advisory_drift",
+          "operatorActionRequired": true,
+          "executionFailureReason": "Codex returned analysis-only guidance without file changes, commands, or a write proposal."
+        }
+      }
+    ],
+    "total": 1,
+    "filters": {
+      "riskLevel": "",
+      "task": "",
+      "agent": "",
+      "requestType": ""
+    }
+  },
+  "detail": {
+    "approval": {
+      "id": "approval:task-42:rerun",
+      "taskId": "task-42",
+      "taskTitle": "Retry migration with safer path",
+      "agent": "codex",
+      "requestType": "rerun",
+      "riskLevel": "high"
+    }
+  },
+  "approveAction": {
+    "approval": null,
+    "task": {
+      "id": "task-42",
+      "status": "approved"
+    }
+  },
+  "rejectAction": {
+    "approval": null,
+    "task": {
+      "id": "task-42",
+      "status": "failed"
+    }
+  }
+}

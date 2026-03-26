@@ -1,0 +1,10 @@
+{
+  "taskId": "task-456",
+  "reason": "Missing agent",
+  "riskLevel": "high",
+  "intendedActions": "not an array",
+  "affectedFiles": "logs/secret.log",
+  "affectedCommands": [],
+  "requestedAt": "2026-03-21T16:10:00Z",
+  "correlationId": ""
+}

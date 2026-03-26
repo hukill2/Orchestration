@@ -1,0 +1,13 @@
+{
+  "projectGoal": "Launch the orchestration MVP with remote QA support.",
+  "projectConstraints": "No cloud infrastructure changes before the release window.",
+  "architectureRules": "Keep all services HTTP/2-ready and behind the orchestrator gateway.",
+  "sourceDocumentRefs": ["/docs/requirements.md", "/docs/security.md"],
+  "operatingNotes": "Prefer manual approvals during the stability week.",
+  "preferredWorkflow": "Plan ? Review ? Execute",
+  "blockedPatterns": ["rm -rf /", "format disk"],
+  "completedPatterns": ["deploy staging"],
+  "metadata": {
+    "owner": "platform-team"
+  }
+}

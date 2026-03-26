@@ -1,0 +1,15 @@
+{
+  "taskId": "task-123",
+  "agent": "codex",
+  "outcome": "success",
+  "summary": "",
+  "actionsTaken": "not an array",
+  "filesCreated": "not an array",
+  "filesModified": [],
+  "filesDeleted": [],
+  "commandsRun": [],
+  "retryRecommended": "no",
+  "failureReason": "",
+  "timestamp": "2026-03-21T15:05:00Z",
+  "correlationId": ""
+}

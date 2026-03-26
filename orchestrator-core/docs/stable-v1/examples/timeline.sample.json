@@ -1,0 +1,28 @@
+[
+  {
+    "timestamp": "2026-03-21T15:05:00Z",
+    "type": "task.proposed",
+    "taskId": "task-123",
+    "correlationId": "corr-123",
+    "decisionSource": "chatgpt",
+    "riskLevel": "medium",
+    "outcome": "proposed",
+    "failureReason": "",
+    "message": "ChatGPT proposed configuration review",
+    "metadata": {}
+  },
+  {
+    "timestamp": "2026-03-21T15:10:00Z",
+    "type": "execution.complete",
+    "taskId": "task-123",
+    "correlationId": "corr-123",
+    "decisionSource": "codex",
+    "riskLevel": "medium",
+    "outcome": "success",
+    "failureReason": "",
+    "message": "Codex completed the review task",
+    "metadata": {
+      "summary": "All checks passed"
+    }
+  }
+]

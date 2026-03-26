@@ -1,0 +1,162 @@
+[
+  {
+    "id": "TASK-001",
+    "title": "Create crawler project entry in orchestrator state store",
+    "status": "pending",
+    "priority": 1,
+    "scope": "small",
+    "target": "orchestrator",
+    "depends_on": [],
+    "ambiguities": [
+      "Project slug: 'crawler', 'freecad', or 'crawler-freecad'? Slug becomes both a file path and an API route segment.",
+      "Should a single project cover all crawler targets or one project per target (freecad, blender, etc.)?"
+    ],
+    "description": "Create E:\\Orchestrator\\projects\\crawler\\memory.json with projectRoot set to E:\\Teach.Ai\\Tools\\Crawler, sourceDirectory pointing to the crawler source, architectureRules summarizing the seam-based progression model and refusal-first policy, and projectGoal describing autonomous crawler development. Without this entry, the orchestrator has no project context, no planner grounding, and no state persistence for crawler-related tasks.",
+    "acceptance_criteria": "GET /projects/crawler endpoint returns the project. The planner prompt for a crawler task includes crawler architecture rules and project goal. memory.json exists at E:\\Orchestrator\\projects\\crawler\\memory.json with non-empty projectRoot and projectGoal fields."
+  },
+  {
+    "id": "TASK-002",
+    "title": "Add machine-readable run-summary.json to crawler pipeline",
+    "status": "pending",
+    "priority": 2,
+    "scope": "small",
+    "target": "crawler",
+    "depends_on": [],
+    "ambiguities": [
+      "Single overwritten file vs timestamped archive? Single file is simpler for polling.",
+      "Should lane_outcomes be keyed by lane name (docs, ui, fusion) or by stage name?",
+      "Should this file be written even when the pipeline throws an exception?"
+    ],
+    "description": "After each pipeline run in FreeCADUnifiedPipeline.run(), write a structured JSON file to E:\\Teach.Ai\\Tools\\Crawler\\projects\\freecad\\run-summary.json. Fields: run_id (UUID), timestamp (ISO), status (ok/partial/failed/refused), pipeline name, lane_outcomes (docs/ui/fusion each with ok/partial/refused/skipped), transition_status (from transition_record), fresh_document_established (bool), disposition (from transition_record), artifact_paths (dict of manifest path strings). This is the stable integration seam the orchestrator will poll after invoking the crawler.",
+    "acceptance_criteria": "After running 'python -m crawler run freecad', E:\\Teach.Ai\\Tools\\Crawler\\projects\\freecad\\run-summary.json exists and contains valid JSON with all required fields. The file is overwritten on each run. The file is written even if some stages produce partial results."
+  },
+  {
+    "id": "TASK-003",
+    "title": "Add Python subprocess invoker module to orchestrator",
+    "status": "pending",
+    "priority": 3,
+    "scope": "medium",
+    "target": "orchestrator",
+    "depends_on": ["TASK-001", "TASK-002"],
+    "ambiguities": [
+      "Should this be a standalone module (src/crawler-invoker.js) or a full agent class (CrawlerAgent) following the existing agent pattern?",
+      "Should the invoker stream stdout/stderr in real-time or buffer and emit on completion?",
+      "What timeout should be used? The current crawler run can take several minutes due to FreeCAD UI interaction.",
+      "Should the invoker validate FreeCAD is running before invoking the crawler, or let the crawler handle that internally?"
+    ],
+    "description": "Create a Node.js module that knows how to invoke the FreeCAD crawler as a subprocess. Responsibilities: (1) validate the Python venv exists at the expected path, (2) build the subprocess command with correct cwd (E:\\Teach.Ai\\Tools\\Crawler), (3) set required environment variables (FREECAD_SESSION_HARNESS, FREECAD_SESSION_EXECUTABLE, etc.), (4) spawn the Python process and stream output to the orchestrator logger, (5) wait for completion and read run-summary.json, (6) return a structured result with classified outcome. This replaces any need for Claude Code CLI as an intermediary for crawler invocation.",
+    "acceptance_criteria": "Calling the invoker module from a task-engine action runs the crawler subprocess and returns a structured result object. The result includes status, lane_outcomes, and artifact paths. Errors are classified into the crawler-specific failure categories. The run is logged to the project's task history."
+  },
+  {
+    "id": "TASK-004",
+    "title": "Add crawler artifact reader to orchestrator",
+    "status": "pending",
+    "priority": 4,
+    "scope": "medium",
+    "target": "orchestrator",
+    "depends_on": ["TASK-001", "TASK-002"],
+    "ambiguities": [
+      "How much artifact content should be surfaced to the planner? Full files are too large; key field excerpts are safer.",
+      "Should the artifact reader cache reads between task engine cycles, or re-read on each planner invocation?",
+      "Which artifacts are required for the planner vs optional enrichment?"
+    ],
+    "description": "Create a Node.js module that reads key crawler output artifacts and returns structured summaries suitable for injecting into the planner context. Artifacts to read: (1) run-summary.json (latest run outcome), (2) latest transitions/*/transition.json (current seam status, fresh_document_established, disposition), (3) latest coaching-state/*/coaching-state.json (lesson progress), (4) latest ui-captures/*/snapshot.json (FreeCAD UI state summary). Each artifact reader should extract only the fields needed for planning decisions, not the full file contents.",
+    "acceptance_criteria": "Given a crawler project slug, the artifact reader returns a structured summary object. The planner context includes key fields from the latest run (seam status, lane outcomes, FreeCAD state). The reader does not crash if artifacts are missing (returns null/empty for missing files)."
+  },
+  {
+    "id": "TASK-005",
+    "title": "Populate crawler project memory with Architect doc references",
+    "status": "pending",
+    "priority": 5,
+    "scope": "small",
+    "target": "orchestrator",
+    "depends_on": ["TASK-001"],
+    "ambiguities": [
+      "Should Architect docs be in extraSourceDirectories (read by source context service) or in sourceDocumentRefs (referenced by name)?",
+      "Will the source context service correctly index markdown files, or does it need to be configured for .md file types?",
+      "Should the architectureRules field contain the full seam-based progression model or just a pointer to the doc file?"
+    ],
+    "description": "Configure the crawler project's memory.json so the orchestrator planner receives crawler architecture context. Set: sourceDirectory to E:\\Teach.Ai\\Tools\\Crawler, extraSourceDirectories to include E:\\Teach.Ai\\Architect\\crawler\\, architectureRules to summarize the seam-based progression model and refusal-first policy from ADR-004, projectGoal to describe autonomous crawler development for FreeCAD coaching. This gives the Claude planner the domain vocabulary needed to propose seam-aware tasks rather than generic coding tasks.",
+    "acceptance_criteria": "When the planner is invoked for the crawler project, the prompt context includes references to the seam-based progression model, the refusal-first policy, and the current FreeCAD target state. The planner can distinguish 'run the docs lane' from 'run the UI lane' as separate task types."
+  },
+  {
+    "id": "TASK-006",
+    "title": "Add crawler-specific failure classifier to orchestrator",
+    "status": "pending",
+    "priority": 6,
+    "scope": "medium",
+    "target": "orchestrator",
+    "depends_on": ["TASK-002", "TASK-003"],
+    "ambiguities": [
+      "How to distinguish 'human_proof_required' from 'architecture_blocked' when both result in a refused artifact?",
+      "Should the classifier be a pure function over run-summary.json, or should it also read the detailed transition artifacts?",
+      "What is the retry policy for 'partial_success' outcomes? Retry once? Always escalate?"
+    ],
+    "description": "Create a failure classifier module that maps crawler run outcomes to orchestrator action categories. Categories: autonomous_retry (transient environment issue), human_proof_required (seam is refusal-first, a specific human action is needed), environment_blocked (FreeCAD not running or not foreground), session_blocked (mixed documents, human must clean up), architecture_blocked (seam is unproven, diagnostic only, no human action possible), partial_success (docs lane ok, UI/fusion failed). The classifier reads run-summary.json and optionally the transition record to make its determination.",
+    "acceptance_criteria": "Given a run-summary.json, the classifier returns the correct action category. The current active blocker (Part Design workbench selector) is correctly classified as human_proof_required. Missing FreeCAD window is correctly classified as environment_blocked. Mixed session is correctly classified as session_blocked."
+  },
+  {
+    "id": "TASK-007",
+    "title": "Add human gate tracking to orchestrator project memory",
+    "status": "pending",
+    "priority": 7,
+    "scope": "medium",
+    "target": "orchestrator",
+    "depends_on": ["TASK-001", "TASK-006"],
+    "ambiguities": [
+      "How long is a human gate clearing valid? The workbench switch proof may be FreeCAD-version-dependent.",
+      "Should gate clearing require a specific artifact path as evidence, or is a human-confirmed timestamp sufficient?",
+      "Should expired gates auto-revert to pending, or require explicit re-confirmation?"
+    ],
+    "description": "Add a seam_gates registry to projectMemory.metadata for the crawler project. Each gate entry tracks: gateId (e.g., 'freecad-workbench-switch-proof'), seam (e.g., 'workbench_selector_activation'), description (what the human must do), status (pending/cleared/expired), clearedAt (ISO timestamp), evidence (path to diagnostic artifact proving the clearing), and validUntil (optional expiry). The task engine checks gate status before scheduling autonomous crawler runs that touch human-required seams. When the classifier returns human_proof_required, the engine creates a BLOCKED task with the gate ID and description.",
+    "acceptance_criteria": "When a crawler run produces human_proof_required outcome, the orchestrator creates a BLOCKED task describing the specific FreeCAD action needed. The task remains blocked until the gate is cleared via the API or the UI. Once cleared, the orchestrator can schedule the next autonomous crawler run for that seam."
+  },
+  {
+    "id": "TASK-008",
+    "title": "Add seam-aware planner prompt extension for crawler",
+    "status": "pending",
+    "priority": 8,
+    "scope": "large",
+    "target": "orchestrator",
+    "depends_on": ["TASK-003", "TASK-004", "TASK-007"],
+    "ambiguities": [
+      "Should this be a crawler-specific planner prompt template or an extension of the existing buildPlannerPrompt?",
+      "How much crawler domain vocabulary should be injected vs left to Claude's general reasoning?",
+      "Should the planner be given the full transition record or just a summarized seam status?"
+    ],
+    "description": "Extend the orchestrator's planner prompt context with crawler-domain vocabulary when the active project is crawler-related. Additions: current seam status (from transition record), list of autonomously-runnable vs human-required seams (from gate registry and failure classifier), lane outcome summary from last run, active human gates and their status, and the three-lane architecture description. The goal is for the Claude planner to propose tasks like 'Run the docs lane to refresh parsed artifacts' or 'Wait for workbench switch human proof before scheduling UI lane run' rather than generic 'run the crawler' tasks.",
+    "acceptance_criteria": "When the planner is invoked for the crawler project after a run that produced a workbench_switch_blocked outcome, the proposed task correctly identifies the human action needed (manual Part Design selection) and creates a BLOCKED task rather than scheduling another autonomous run. The planner can propose distinct tasks for the docs lane, UI lane, and fusion lane."
+  },
+  {
+    "id": "TASK-009",
+    "title": "Add exit code propagation to crawler CLI",
+    "status": "pending",
+    "priority": 2,
+    "scope": "small",
+    "target": "crawler",
+    "depends_on": [],
+    "ambiguities": [
+      "Should exit code 1 mean any non-ok status, or only unhandled exceptions?",
+      "Should partial (some stages ok, some failed) use exit code 2 to distinguish from hard failure?",
+      "Would existing scripts break if the CLI starts returning non-zero for partial runs?"
+    ],
+    "description": "Modify crawler/cli.py to propagate exit codes based on pipeline result status. Currently main() always returns 0. Change to: return 0 for status 'ok', return 1 for status 'partial' or any pipeline exception, return 2 for environment errors (missing FreeCAD, missing corpus). This allows the subprocess invoker in the orchestrator to detect failure without parsing stdout text.",
+    "acceptance_criteria": "Running 'python -m crawler run freecad' when FreeCAD is not running returns exit code 1 or 2 (not 0). Running with a missing wiki corpus returns non-zero. Successful docs-lane run returns 0. The existing 15 unit tests still pass."
+  },
+  {
+    "id": "TASK-010",
+    "title": "Execute legacy orchestration removal after human decision",
+    "status": "pending",
+    "priority": 9,
+    "scope": "small",
+    "target": "both",
+    "depends_on": [],
+    "ambiguities": [
+      "Is the shared-state/ directory still being actively written to by any running process?",
+      "Does the AGENTS.md rule ('Keep projects/freecad/orchestration/ isolated until later approved integration task') mean removal requires an explicit approved task?",
+      "Should the shared-state/ files be migrated to the new orchestrator's project memory before removal?"
+    ],
+    "description": "After human review of legacy-removal.md, execute the recommended removal or archival of E:\\Teach.Ai\\Tools\\Crawler\\projects\\freecad\\orchestration\\. This directory contains a fully self-contained Node.js orchestration layer using OpenAI/Codex that predates the current orchestrator. See legacy-removal.md for full assessment and the safe removal steps.",
+    "acceptance_criteria": "The orchestration directory is either removed or archived per the recommendation in legacy-removal.md. The shared-state/ directory files are preserved or migrated as recommended. No active processes depend on the removed files."
+  }
+]
